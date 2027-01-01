@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "glaApp"
+rootProject.name = "Gaadi"
 include(":app")
  
