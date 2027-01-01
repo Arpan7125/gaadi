@@ -18,9 +18,14 @@ curl -fsS --max-time 30 -o /dev/null https://www.fueleconomy.gov/ws/rest/vehicle
 [ $up = 0 ] || echo '::warning::The car service is down, so the app was not tried with it'
 run -e real true -e class 'gaadi.PhoneTest#theRealService' || [ $up != 0 ] || { echo 'The car service works, but the app cannot use it'; worked=1; }
 adb logcat -d -t 400 '*:E' > errors.txt
-adb root && sleep 3
+# This restarts the connection to the phone, and how long that takes varies a lot.
+timeout 30 adb root; sleep 3
+for _ in $(seq 1 20); do
+  [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+  timeout 10 adb reconnect offline > /dev/null 2>&1; sleep 3
+done
 mkdir -p pictures && cp first.txt out.txt errors.txt closed.txt pictures/
-adb pull /sdcard/Android/data/$APP/files/. pictures/
+timeout 120 adb pull /sdcard/Android/data/$APP/files/. pictures/
 # The file people download is another build, so start that one too.
 adb uninstall $APP.test; adb uninstall $APP
 adb install app/build/outputs/apk/release/app-release.apk || worked=1
