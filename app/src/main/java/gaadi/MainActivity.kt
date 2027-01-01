@@ -5,8 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -52,11 +50,7 @@ fun Gaadi(app: GaadiApp) {
             }
         },
     ) { edges ->
-        // Without a fade: while a page fades out, it still lies on top and swallows the next tap.
-        NavHost(
-            nav, startDestination = "makes", modifier = Modifier.padding(edges).consumeWindowInsets(edges).imePadding(),
-            enterTransition = { EnterTransition.None }, exitTransition = { ExitTransition.None },
-        ) {
+        NavHost(nav, startDestination = "makes", modifier = Modifier.padding(edges).consumeWindowInsets(edges).imePadding()) {
             composable("makes") { MakesPage(app.cars) { year, make -> nav.navigate("models?year=$year&make=${Uri.encode(make)}") } }
             composable("models?year={year}&make={make}") { at ->
                 val year = at.text("year").toIntOrNull() ?: 0

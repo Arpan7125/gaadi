@@ -1,6 +1,8 @@
 #!/bin/bash
 # Installs the app on the running emulator, uses it, and brings back the pictures.
 set -u
+# A slow emulator shows "Pixel Launcher isn't responding" on top of the app.
+adb shell settings put global hide_error_dialogs 1
 APP=io.github.arpan7125.gaadi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
