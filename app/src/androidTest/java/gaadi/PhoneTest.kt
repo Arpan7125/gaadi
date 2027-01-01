@@ -1,6 +1,7 @@
 package gaadi
 
 import android.graphics.Bitmap
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -68,7 +69,12 @@ class PhoneTest {
 
     @After fun stop() = server.shutdown()
 
-    private fun see(text: String) = phone.waitUntil(15_000) { phone.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun see(text: String) = try {
+        phone.waitUntil(15_000) { phone.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    } catch (e: ComposeTimeoutException) {
+        picture("failed")
+        throw AssertionError("\"$text\" did not appear", e)
+    }
     private fun tap(text: String) {
         see(text)
         phone.onNodeWithText(text).performClick()
