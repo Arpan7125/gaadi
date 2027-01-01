@@ -7,6 +7,8 @@ APP=io.github.arpan7125.gaadi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 run() { adb shell am instrument -w "$@" $APP.test/androidx.test.runner.AndroidJUnitRunner | tee out.txt; grep -q '^OK (' out.txt; }
+# A phone that has just started is so busy that Android closes apps for being slow.
+sleep 75
 run; worked=$?
 # Why the app was closed, if it was: a fault of its own, or Android found it too slow.
 { adb logcat -d -b crash; adb logcat -d -b events | grep -E 'am_(anr|kill|crash|proc_died)' | grep gaadi; adb logcat -d -s ActivityManager:E; } > closed.txt
