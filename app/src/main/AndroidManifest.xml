@@ -6,6 +6,7 @@
     <application
         android:name="gaadi.GaadiApp"
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"

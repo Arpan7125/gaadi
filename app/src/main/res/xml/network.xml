@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- The certificate of fueleconomy.gov comes from an authority of 2022. Older phones don't know it, so the app brings it along. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">fueleconomy.gov</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/ssl_com_root_2022" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

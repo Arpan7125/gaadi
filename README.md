@@ -5,6 +5,8 @@ An Android app that shows what a car uses and what it costs to drive, in Indian 
 
 > Rebuilt in January 2027 with AI help (Claude). My coursework app from February 2026 is the first commit here. It showed sample cars with typed-in figures and the same invented five stars each, and its detail page could not be opened. Gaadi is new code for the same idea, with real figures.
 
+![A car with its use, two saved cars, and the two side by side](docs/screenshot.png)
+
 ## What it does
 
 - **Find a car** by year, maker, model and version.
@@ -33,7 +35,7 @@ Open the folder in Android Studio, or with the Android SDK installed:
 ./gradlew testDebugUnitTest assembleRelease
 ```
 
-The [GitHub checks](.github/workflows/ci.yml) also install the app on Android 8 and Android 15 emulators. There a test finds, saves and compares cars like a person would, with a stand-in for the car service. One more test uses the real service; if that is down, it only gives a warning. Those tests use a test build. The file for download is only installed and started.
+The [GitHub checks](.github/workflows/ci.yml) also install the app on Android 8 and Android 15 emulators. There a test finds, saves and compares cars like a person would, with a stand-in for the car service. One more test uses the real service, and is only skipped while that is down. Those tests use a test build. The file for download is only installed and started.
 
 ## How it is built
 
