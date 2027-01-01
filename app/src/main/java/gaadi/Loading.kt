@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -62,8 +64,8 @@ fun <T> Loaded(key: String, work: suspend () -> T, top: @Composable () -> Unit =
     val state by loader.state.collectAsStateWithLifecycle()
     when (val now = state) {
         is Load.Ready -> content(now.value)
-        is Load.Busy -> { top(); Middle { CircularProgressIndicator(Modifier.semantics { contentDescription = "Loading" }) } }
-        is Load.Failed -> { top(); Middle {
+        is Load.Busy -> Column(Modifier.verticalScroll(rememberScrollState())) { top(); Middle { CircularProgressIndicator(Modifier.semantics { contentDescription = "Loading" }) } }
+        is Load.Failed -> Column(Modifier.verticalScroll(rememberScrollState())) { top(); Middle {
             Text(now.why, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium)
             Button(onClick = loader::start) { Text("Try again") }
         } }

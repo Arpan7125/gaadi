@@ -71,8 +71,11 @@ fun readCar(json: JsonElement?): Car {
     val engine = listOfNotNull(
         from.number("displ")?.let { "%.1f L".format(java.util.Locale.ROOT, it) },
         from.number("cylinders")?.let { "${it.toInt()} cylinders" },
+        "turbo".takeIf { from.text("tCharger").isNotEmpty() },
+        "supercharger".takeIf { from.text("sCharger").isNotEmpty() },
         from.text("evMotor").ifEmpty { null },
         from.text("trany").ifEmpty { null },
+        from.text("eng_dscr").ifEmpty { null }, // sometimes the only difference between two versions
     )
     return Car(
         id = from.number("id")?.toInt() ?: throw JsonParseException("A car without an ID"),
@@ -82,7 +85,11 @@ fun readCar(json: JsonElement?): Car {
         version = engine.joinToString(", "),
         energy = energy,
         fuel = when (energy) {
-            Energy.PETROL -> if (from.text("atvType") == "Hybrid") "Petrol, hybrid" else "Petrol"
+            Energy.PETROL -> when {
+                from.text("fuelType2").isNotEmpty() -> "Petrol or " + from.text("fuelType2").let { if (it == "E85") it else it.lowercase() }
+                kind == "Hybrid" -> "Petrol, hybrid"
+                else -> "Petrol"
+            }
             Energy.PLUG_IN -> "Petrol and electricity"
             Energy.ELECTRIC -> "Electricity"
             else -> fuel
@@ -92,7 +99,7 @@ fun readCar(json: JsonElement?): Car {
         highwayKmPerLitre = litres("highway08"),
         kwhPer100Km = if (energy == Energy.ELECTRIC || energy == Energy.PLUG_IN) from.number("combE")?.let { it / KM_PER_MILE } else null,
         rangeKm = miles?.let { (it * KM_PER_MILE).toInt() },
-        co2PerKm = if (energy == Energy.ELECTRIC) 0 else from.number("co2TailpipeGpm")?.let { Math.round(it / KM_PER_MILE).toInt() },
+        co2PerKm = if (energy == Energy.ELECTRIC || fuel == "Hydrogen") 0 else from.number("co2TailpipeGpm")?.let { Math.round(it / KM_PER_MILE).toInt() },
         drive = from.text("drive"),
         gearbox = from.text("trany"),
         size = from.text("VClass"),

@@ -14,4 +14,10 @@ adb logcat -d -t 400 '*:E' > errors.txt
 adb root && sleep 3
 mkdir -p pictures && cp out.txt errors.txt pictures/
 adb pull /sdcard/Android/data/$APP/files/. pictures/
+# The file people download is another build, so start that one too.
+adb uninstall $APP.test; adb uninstall $APP
+adb install app/build/outputs/apk/release/app-release.apk || worked=1
+adb shell am start -W -n $APP/gaadi.MainActivity; sleep 12
+adb shell pidof $APP || { echo 'The release build does not run'; worked=1; }
+adb exec-out screencap -p > pictures/9-release.png
 exit $worked

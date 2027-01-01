@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -41,7 +42,10 @@ fun Gaadi(app: GaadiApp) {
     val nav = rememberNavController()
     val here = nav.currentBackStackEntryAsState().value?.destination?.route.orEmpty()
     val saved = here == "saved" || here.startsWith("compare")
-    fun tab(route: String) = nav.navigate(route, navOptions { popUpTo("makes") { inclusive = route == "makes" }; launchSingleTop = true })
+    // The first page stays below the others, so its year and search are still there.
+    fun tab(route: String) = nav.navigate(route, navOptions { popUpTo("makes"); launchSingleTop = true })
+    // A page that is already leaving doesn't react, so a double tap opens or closes only one page.
+    fun NavBackStackEntry.go(how: () -> Unit) { if (lifecycle.currentState == Lifecycle.State.RESUMED) how() }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -51,18 +55,18 @@ fun Gaadi(app: GaadiApp) {
         },
     ) { edges ->
         NavHost(nav, startDestination = "makes", modifier = Modifier.padding(edges).consumeWindowInsets(edges).imePadding()) {
-            composable("makes") { MakesPage(app.cars) { year, make -> nav.navigate("models?year=$year&make=${Uri.encode(make)}") } }
+            composable("makes") { at -> MakesPage(app.cars) { year, make -> at.go { nav.navigate("models?year=$year&make=${Uri.encode(make)}") } } }
             composable("models?year={year}&make={make}") { at ->
                 val year = at.text("year").toIntOrNull() ?: 0
                 val make = at.text("make")
-                ModelsPage(app.cars, year, make, nav::navigateUp) { nav.navigate("versions?year=$year&make=${Uri.encode(make)}&model=${Uri.encode(it)}") }
+                ModelsPage(app.cars, year, make, { at.go { nav.navigateUp() } }) { model -> at.go { nav.navigate("versions?year=$year&make=${Uri.encode(make)}&model=${Uri.encode(model)}") } }
             }
             composable("versions?year={year}&make={make}&model={model}") { at ->
-                VersionsPage(app.cars, at.text("year").toIntOrNull() ?: 0, at.text("make"), at.text("model"), nav::navigateUp) { nav.navigate("car?id=$it") }
+                VersionsPage(app.cars, at.text("year").toIntOrNull() ?: 0, at.text("make"), at.text("model"), { at.go { nav.navigateUp() } }) { id -> at.go { nav.navigate("car?id=$id") } }
             }
-            composable("car?id={id}") { at -> CarPage(app, at.text("id").toIntOrNull() ?: 0, nav::navigateUp) }
-            composable("saved") { SavedPage(app, { nav.navigate("car?id=$it") }, { a, b -> nav.navigate("compare?a=$a&b=$b") }, { tab("makes") }) }
-            composable("compare?a={a}&b={b}") { at -> ComparePage(app, at.text("a").toIntOrNull() ?: 0, at.text("b").toIntOrNull() ?: 0, nav::navigateUp) }
+            composable("car?id={id}") { at -> CarPage(app, at.text("id").toIntOrNull() ?: 0) { at.go { nav.navigateUp() } } }
+            composable("saved") { at -> SavedPage(app, { id -> at.go { nav.navigate("car?id=$id") } }, { a, b -> at.go { nav.navigate("compare?a=$a&b=$b") } }, { tab("makes") }) }
+            composable("compare?a={a}&b={b}") { at -> ComparePage(app, at.text("a").toIntOrNull() ?: 0, at.text("b").toIntOrNull() ?: 0) { at.go { nav.navigateUp() } } }
         }
     }
 }

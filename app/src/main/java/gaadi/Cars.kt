@@ -111,9 +111,8 @@ class Garage(private val file: File) {
     private val state = MutableStateFlow(read())
     val kept: StateFlow<Kept> = state.asStateFlow()
 
-    suspend fun toggle(car: Car) = change { now ->
-        if (now.cars.any { it.id == car.id }) now.copy(cars = now.cars.filter { it.id != car.id }) else now.copy(cars = now.cars + car)
-    }
+    suspend fun keep(car: Car) = change { now -> if (now.cars.any { it.id == car.id }) now else now.copy(cars = now.cars + car) }
+    suspend fun remove(car: Car) = change { now -> now.copy(cars = now.cars.filter { it.id != car.id }) }
 
     suspend fun distance(text: String) = change { it.copy(kmPerMonth = text) }
     suspend fun price(energy: Energy, text: String) = change { it.copy(prices = it.prices + (energy to text)) }
@@ -137,7 +136,7 @@ class Garage(private val file: File) {
         // Gson doesn't know that these can't be null.
         @Suppress("UNNECESSARY_SAFE_CALL", "USELESS_ELVIS", "SENSELESS_COMPARISON")
         Kept(
-            (raw?.cars ?: emptyList()).filter { it != null && it.make != null && it.model != null && it.energy != null },
+            (raw?.cars ?: emptyList()).filter { it != null && it.energy != null && listOf(it.make, it.model, it.version, it.fuel, it.drive, it.gearbox, it.size).all { text -> text != null } },
             raw?.kmPerMonth ?: "1000",
             raw?.prices ?: emptyMap(),
         )

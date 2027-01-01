@@ -62,11 +62,14 @@ private fun rupees(amount: Double) = "₹" + NumberFormat.getIntegerInstance(IND
 /** What a person typed as a number: "1,000" and "104.5" count, and nothing below zero or absurd does. */
 fun typed(text: String): Double? = text.replace(",", "").trim().toDoubleOrNull()?.takeIf { it > 0 && it <= 1_000_000 }
 
+private fun noReading(car: Car) =
+    if (car.energy == Energy.OTHER) "This app can't show the use of a car that runs on ${car.fuel.lowercase()}." else "The source has no figure for what this car uses."
+
 /** The one big number of a car. An electric car is better when its needle stays low, and the words say so. */
 private class Reading(val number: Double, val unit: String, val full: Double, val note: String)
 
 private fun reading(car: Car) = when {
-    car.kmPerLitre != null -> Reading(car.kmPerLitre, "km per litre", 30.0, if (car.energy == Energy.PLUG_IN) "On petrol. More is better." else "More is better.")
+    car.kmPerLitre != null -> Reading(car.kmPerLitre, "km per litre", 30.0, if (car.energy == Energy.PLUG_IN || car.fuel.startsWith("Petrol or")) "On petrol. More is better." else "More is better.")
     car.kwhPer100Km != null -> Reading(car.kwhPer100Km, "kWh per 100 km", 40.0, "Less is better.")
     else -> null
 }
@@ -80,11 +83,11 @@ private fun Gauge(car: Car) {
     }
     Column(
         Modifier.fillMaxWidth().background(Petrol, RoundedCornerShape(20.dp)).padding(20.dp).clearAndSetSemantics {
-            contentDescription = read?.let { "${one(it.number)} ${it.unit}. ${it.note}" } ?: "No figure for the fuel use."
+            contentDescription = read?.let { "${one(it.number)} ${it.unit}. ${it.note}" } ?: noReading(car)
         },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (read == null) return@Column Text("The source has no figure for what this car uses.", color = Color.White)
+        if (read == null) return@Column Text(noReading(car), color = Color.White)
         Box(contentAlignment = Alignment.BottomCenter) {
             Canvas(Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1.75f)) {
                 val thick = 14.dp.toPx()
@@ -112,12 +115,12 @@ private fun Gauge(car: Car) {
 /** All figures of a car, in the same order on every page. */
 private fun facts(car: Car): List<Pair<String, String?>> = listOf(
     "Runs on" to car.fuel,
-    "Combined" to car.kmPerLitre?.let { "${one(it)} km/l" },
+    "Combined" to car.kmPerLitre?.let { "${one(it)} km/l" + if (car.energy == Energy.PLUG_IN) " on petrol" else "" },
     "In the city" to car.cityKmPerLitre?.let { "${one(it)} km/l" },
     "On the highway" to car.highwayKmPerLitre?.let { "${one(it)} km/l" },
     "Electricity" to car.kwhPer100Km?.let { "${one(it)} kWh/100 km" },
-    (if (car.energy == Energy.PLUG_IN) "Electric range" else "Range") to car.rangeKm?.let { "$it km" },
-    "CO₂ from the exhaust" to car.co2PerKm?.let { "$it g/km" },
+    "Range" to car.rangeKm?.let { "$it km" + if (car.energy == Energy.PLUG_IN) " on electricity" else "" },
+    "CO₂ from the exhaust" to car.co2PerKm?.let { "$it g/km" + if (car.energy == Energy.PLUG_IN) " if charged often" else "" },
     "Engine" to car.version,
     "Drive" to car.drive,
     "Size" to car.size,
@@ -166,8 +169,11 @@ private fun CarBody(app: GaadiApp, car: Car, back: () -> Unit) {
         Title(car.model, back, "${car.year} ${car.make}")
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Gauge(car)
-            if (saved) OutlinedButton({ app.scope.launch { app.garage.toggle(car) } }, Modifier.fillMaxWidth()) { Text("Saved. Tap to remove") }
-            else Button({ app.scope.launch { app.garage.toggle(car) } }, Modifier.fillMaxWidth()) { Text("Save this car") }
+            // "Remove" is not where "Save" was, so a double tap can't undo itself.
+            if (saved) Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text("Saved on this phone", fontWeight = FontWeight.SemiBold)
+                OutlinedButton({ app.scope.launch { app.garage.remove(car) } }) { Text("Remove") }
+            } else Button({ app.scope.launch { app.garage.keep(car) } }, Modifier.fillMaxWidth()) { Text("Save this car") }
             Cost(app, car, kept)
             Column {
                 for ((name, value) in facts(car)) if (value != null) {
@@ -217,7 +223,7 @@ fun SavedPage(app: GaadiApp, open: (Int) -> Unit, compare: (Int, Int) -> Unit, f
                             Text(car.name, style = MaterialTheme.typography.titleMedium)
                             if (car.version.isNotEmpty()) Text(car.version, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             reading(car)?.let { Text("${one(it.number)} ${it.unit}", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
-                            TextButton({ app.scope.launch { app.garage.toggle(car) } }) { Text("Remove") }
+                            TextButton({ app.scope.launch { app.garage.remove(car) } }, Modifier.semantics { contentDescription = "Remove ${car.name}" }) { Text("Remove") }
                         }
                         if (kept.cars.size > 1) {
                             Checkbox(
@@ -243,12 +249,14 @@ fun ComparePage(app: GaadiApp, a: Int, b: Int, back: () -> Unit) {
         if (left == null || right == null) return@Column Middle { Text("One of these cars is no longer saved.") }
         Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
             fun cost(car: Car): String? {
-                val km = typed(kept.kmPerMonth) ?: return null
-                val price = typed(kept.prices[car.energy].orEmpty()) ?: return null
+                if (car.energy == Energy.PLUG_IN) return "Depends on charging"
+                if (monthlyCost(car, 1.0, 1.0) == null) return null
+                val km = typed(kept.kmPerMonth) ?: return "Enter a distance on the car's page"
+                val price = typed(kept.prices[car.energy].orEmpty()) ?: return "Enter a price on the car's page"
                 return monthlyCost(car, km, price)?.let(::rupees)
             }
-            val rows = facts(left).zip(facts(right)).map { (l, r) -> Triple(if (l.first == r.first) l.first else "Range", l.second, r.second) } +
-                Triple("Cost of ${kept.kmPerMonth} km a month", cost(left), cost(right))
+            val rows = facts(left).zip(facts(right)).map { (l, r) -> Triple(l.first, l.second, r.second) } +
+                Triple(if (typed(kept.kmPerMonth) == null) "Cost a month" else "Cost of ${kept.kmPerMonth} km a month", cost(left), cost(right))
             Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 for (car in listOf(left, right)) Text(car.name, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             }

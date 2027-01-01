@@ -103,6 +103,18 @@ class CarsTest {
         assertNull(monthlyCost(prius, 1000.0, 100.0))
     }
 
+    @Test fun `other and second fuels are named, and hydrogen has no CO2`() {
+        val mirai = car("fuelType1" to "Hydrogen", "comb08" to "74", "co2TailpipeGpm" to "0.0")
+        assertEquals(Energy.OTHER, mirai.energy)
+        assertEquals(0, mirai.co2PerKm)
+        assertEquals("Petrol or natural gas", car("fuelType2" to "Natural Gas", "atvType" to "Bifuel (CNG)").fuel)
+        assertEquals("Petrol or E85", car("fuelType2" to "E85", "atvType" to "FFV").fuel)
+    }
+
+    @Test fun `versions that differ only in the engine look different`() {
+        assertEquals("1.5 L, turbo, CA model", car("displ" to "1.5", "tCharger" to "T", "eng_dscr" to "CA model").version)
+    }
+
     @Test fun `missing figures stay missing`() {
         val bare = car("comb08" to "0", "co2TailpipeGpm" to "-1", "displ" to "", "cylinders" to "")
         assertNull(bare.kmPerLitre)
@@ -115,14 +127,15 @@ class CarsTest {
     @Test fun `saved cars survive a restart, and a broken file does not stop the app`() = runBlocking {
         val file = File(folder.root, "garage.json")
         val garage = Garage(file)
-        garage.toggle(car("id" to "7"))
-        garage.toggle(car("id" to "8"))
-        garage.toggle(car("id" to "7"))
+        garage.keep(car("id" to "7"))
+        garage.keep(car("id" to "8"))
+        garage.keep(car("id" to "8"))
+        garage.remove(car("id" to "7"))
         garage.price(Energy.PETROL, "104.5")
         val again = Garage(file).kept.value
         assertEquals(listOf(8), again.cars.map { it.id })
         assertEquals("104.5", again.prices[Energy.PETROL])
-        for (broken in listOf("", "{", "[]", "null", "{}", """{"cars":[null,{"id":3}]}""")) {
+        for (broken in listOf("", "{", "[]", "null", "{}", """{"cars":[null,{"id":3}]}""", """{"cars":[{"id":3,"make":"A","model":"B","energy":"PETROL"}]}""")) {
             file.writeText(broken)
             assertEquals(broken, emptyList<Car>(), Garage(file).kept.value.cars)
         }
@@ -131,7 +144,7 @@ class CarsTest {
     @Test fun `many changes at once all stay`() = runBlocking {
         val file = File(folder.root, "garage.json")
         val garage = Garage(file)
-        (1..40).map { async(kotlinx.coroutines.Dispatchers.Default) { garage.toggle(car("id" to "$it")) } }.awaitAll()
+        (1..40).map { async(kotlinx.coroutines.Dispatchers.Default) { garage.keep(car("id" to "$it")) } }.awaitAll()
         assertEquals((1..40).toSet(), Garage(file).kept.value.cars.map { it.id }.toSet())
     }
 }

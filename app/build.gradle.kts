@@ -11,8 +11,10 @@ android {
         applicationId = "io.github.arpan7125.gaadi"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        // A release takes its number from the tag, such as v1.2.0.
+        val number = System.getenv("GITHUB_REF_NAME").orEmpty().let { Regex("""v(\d+)\.(\d+)\.(\d+)""").matchEntire(it) }?.groupValues?.drop(1) ?: listOf("1", "0", "0")
+        versionCode = number.fold(0) { all, part -> all * 1000 + part.toInt() }
+        versionName = number.joinToString(".")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

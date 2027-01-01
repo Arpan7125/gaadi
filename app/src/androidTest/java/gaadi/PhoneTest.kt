@@ -1,5 +1,6 @@
 package gaadi
 
+import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertCountEquals
@@ -60,7 +61,7 @@ class PhoneTest {
         }
         server.start()
         kotlinx.coroutines.runBlocking {
-            for (car in app.garage.kept.value.cars) app.garage.toggle(car)
+            for (car in app.garage.kept.value.cars) app.garage.remove(car)
             app.garage.distance("1000")
             for (energy in Energy.entries) app.garage.price(energy, "")
         }
@@ -102,13 +103,19 @@ class PhoneTest {
             see("₹6,720 a month")
             Espresso.closeSoftKeyboard()
             phone.onNodeWithText("Save this car").performScrollTo().performClick()
-            see("Saved. Tap to remove")
+            see("Saved on this phone")
             picture("2-car")
 
-            screen.recreate() // the phone is turned
+            screen.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
             see("₹6,720 a month")
+            tap("Find a car")
+            phone.onNodeWithText("toy").assertExists() // the search is still there
+            picture("8-sideways")
+            screen.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
 
-            tap("Find a car"); tap("2025"); tap("Tesla"); tap("Model 3 Long Range RWD"); tap("The only version")
+            tap("2025"); see("Nothing here is called")
+            phone.onNodeWithContentDescription("Clear the search").performClick()
+            tap("Tesla"); tap("Model 3 Long Range RWD"); tap("The only version")
             tap("Save this car")
             phone.onNodeWithContentDescription("15.3 kWh per 100 km. Less is better.").assertExists()
             picture("3-electric")
@@ -122,6 +129,7 @@ class PhoneTest {
             tap("Compare these two")
             see("Side by side")
             see("158 g/km")
+            see("Enter a price on the car's page")
             picture("5-compare")
             Espresso.pressBack()
             see("Saved cars")
@@ -137,12 +145,12 @@ class PhoneTest {
             tap("Try again")
             see("Honda")
             tap("Toyota"); tap("Corolla"); tap("The only version"); tap("Save this car")
-            see("Saved. Tap to remove")
+            see("Saved on this phone")
             down = true
             app.cars = Cars(server.url("/").toString()) // nothing is remembered, as after a restart
             tap("Saved"); tap("2026 Toyota Corolla")
             phone.onNodeWithContentDescription("14.9 km per litre. More is better.").assertExists()
-            tap("Saved. Tap to remove")
+            tap("Remove")
             see("Save this car")
             tap("Saved")
             see("Cars you save stay here")
