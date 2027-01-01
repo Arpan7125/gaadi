@@ -1,0 +1,39 @@
+# Gaadi
+
+An Android app that shows what a car uses and what it costs to drive, in Indian units.
+*Gaadi* (गाड़ी) is the Hindi word for a car.
+
+> Rebuilt in January 2027 with AI help (Claude). My coursework app from February 2026 is the first commit here. It showed made-up cars with invented star ratings, and its detail page could not be opened. Gaadi is new code for the same idea, with real figures.
+
+## What it does
+
+- **Find a car** by year, maker, model and version.
+- **See what it uses:** km per litre, or kWh per 100 km for an electric car. Also CO₂, engine, range and more.
+- **See what a month costs:** enter your distance and what you pay for fuel or electricity.
+- **Save cars** and compare two side by side. Saved cars also open without internet.
+
+## Where the figures come from
+
+They come live from [fueleconomy.gov](https://www.fueleconomy.gov/feg/ws/), a free service of the US government. Keep in mind:
+
+- The figures come from US tests. Traffic, fuel and models in India differ, and many cars sold in India are not listed.
+- Gaadi changes miles per US gallon to km per litre. It doesn't change the test results.
+- There are no prices, photos or reviews, because this source has none.
+
+## Install it
+
+Every release has an `.apk` file for Android 8 or newer. Download it on the phone and open it. Android asks for permission first, because the app is not from the Play Store. Each release is signed with a new test key, so remove the old version before you install a newer one. That also removes your saved cars.
+
+## Build and test it
+
+Open the folder in Android Studio, or with the Android SDK installed:
+
+```
+./gradlew testDebugUnitTest assembleRelease
+```
+
+The [GitHub checks](.github/workflows/ci.yml) also install the app on Android 8 and Android 15 emulators. There a test finds, saves and compares cars like a person would, with a stand-in for the car service. One more test uses the real service; if that is down, it only gives a warning.
+
+## How it is built
+
+Kotlin, Jetpack Compose and Retrofit. The app needs no account or key, and it keeps your saved cars and prices only on the phone. To look up a car, it sends the year, maker and model to fueleconomy.gov.
