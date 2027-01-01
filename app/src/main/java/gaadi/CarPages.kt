@@ -55,7 +55,7 @@ import java.util.Locale
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val INDIA = Locale("en", "IN")
+private val INDIA = Locale.forLanguageTag("en-IN")
 private fun one(number: Double) = "%.1f".format(Locale.ROOT, number)
 private fun rupees(amount: Double) = "₹" + NumberFormat.getIntegerInstance(INDIA).format(amount)
 

@@ -93,7 +93,9 @@ class Cars(baseUrl: String) {
 
     private fun choices(body: ResponseBody) = readChoices(json(body))
 
-    private fun json(body: ResponseBody): JsonElement? = body.use { Gson().fromJson(it.string(), JsonElement::class.java) }
+    /** "null" is an answer and means that there is nothing. An empty answer is a mistake. */
+    private fun json(body: ResponseBody): JsonElement =
+        body.use { Gson().fromJson(it.string(), JsonElement::class.java) } ?: throw JsonParseException("An empty answer")
 }
 
 /** What a person keeps on the phone: saved cars, which also open without a connection, and what they pay and drive. */

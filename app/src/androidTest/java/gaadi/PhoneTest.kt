@@ -63,7 +63,7 @@ class PhoneTest {
             app.garage.distance("1000")
             for (energy in Energy.entries) app.garage.price(energy, "")
         }
-        tools.runOnMainSync { app.cars = Cars(server.url("/").toString()) }
+        app.cars = Cars(server.url("/").toString())
     }
 
     @After fun stop() = server.shutdown()
@@ -89,7 +89,7 @@ class PhoneTest {
             phone.onNodeWithText("Search the makers").performTextInput("toy")
             phone.onAllNodesWithText("Honda").assertCountEquals(0)
             tap("Toyota"); tap("Corolla"); tap("The only version")
-            see("km per litre".let { "Save this car" })
+            see("Save this car")
             phone.onNodeWithContentDescription("14.9 km per litre. More is better.").assertExists()
             phone.onNodeWithText("Enter what you pay for one litre of petrol.").performScrollTo()
             phone.onNode(hasText("₹ per litre") and hasSetTextAction()).performTextInput("100")

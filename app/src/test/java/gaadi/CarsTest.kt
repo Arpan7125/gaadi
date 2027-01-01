@@ -66,12 +66,12 @@ class CarsTest {
         assertEquals("This car is no longer listed.", problem { cars.car(1) })
         answer("down", 503)
         assertTrue(problem { cars.car(1) }.startsWith("The car service has a problem"))
-        for (strange in listOf("<html>", "[]", "{}", "5", """{"menuItem":5}""")) {
+        for (strange in listOf("", "<html>", "[]", "{}", "5", """{"menuItem":5}""")) {
             answer(strange)
             assertTrue(strange, problem { cars.makes(1999) }.contains("doesn't understand"))
         }
-        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
-        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AT_START))
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+        server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
         assertTrue(problem { cars.car(2) }.startsWith("The car service can't be reached"))
     }
 

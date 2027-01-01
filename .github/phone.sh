@@ -10,5 +10,6 @@ run; worked=$?
 run -e real true -e class 'gaadi.PhoneTest#theRealService' || echo '::warning::The app did not work with the real car service'
 adb logcat -d -t 400 '*:E' > errors.txt
 adb root && sleep 3
-mkdir -p pictures && adb pull /sdcard/Android/data/$APP/files/. pictures/ && cp errors.txt pictures/
+mkdir -p pictures && cp out.txt errors.txt pictures/
+adb pull /sdcard/Android/data/$APP/files/. pictures/
 exit $worked
