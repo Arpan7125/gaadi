@@ -9,6 +9,14 @@ adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 run() { timeout -k 5 300 adb shell am instrument -w "$@" $APP.test/androidx.test.runner.AndroidJUnitRunner | tee out.txt; grep -q '^OK (' out.txt; }
 # A phone that has just started is so busy that Android closes apps for being slow.
 sleep 75
+# The setting above is too late if the phone's own home screen got stuck while starting. Its message then
+# stays in front of the app. Stopping that program closes the message; one about Gaadi itself is left alone.
+for _ in $(seq 1 10); do
+  stuck=$(adb shell dumpsys window | grep -m1 'mCurrentFocus.*Not Responding' | sed -E 's/.*Responding: ([A-Za-z0-9._]+).*/\1/')
+  [ -n "$stuck" ] && [ "$stuck" != $APP ] || break
+  echo "Closing the message that $stuck is not responding"
+  adb shell am force-stop "$stuck"; sleep 5
+done
 run; worked=$?
 # If another window was in front of the app, this says which.
 [ $worked = 0 ] || { adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; mkdir -p pictures; adb exec-out screencap -p > pictures/0-failed.png; }
