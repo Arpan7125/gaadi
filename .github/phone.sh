@@ -6,10 +6,12 @@ adb shell settings put global hide_error_dialogs 1
 APP=io.github.arpan7125.gaadi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-run() { adb shell am instrument -w "$@" $APP.test/androidx.test.runner.AndroidJUnitRunner | tee out.txt; grep -q '^OK (' out.txt; }
+run() { timeout -k 5 300 adb shell am instrument -w "$@" $APP.test/androidx.test.runner.AndroidJUnitRunner | tee out.txt; grep -q '^OK (' out.txt; }
 # A phone that has just started is so busy that Android closes apps for being slow.
 sleep 75
 run; worked=$?
+# If another window was in front of the app, this says which.
+[ $worked = 0 ] || { adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'; mkdir -p pictures; adb exec-out screencap -p > pictures/0-failed.png; }
 # Why the app was closed, if it was: a fault of its own, or Android found it too slow.
 { adb logcat -d -b crash; adb logcat -d -b events | grep -E 'am_(anr|kill|crash|proc_died)' | grep gaadi; adb logcat -d -s ActivityManager:E; } > closed.txt
 # The real service may be down, which is not a fault of the app. If it answers here, the app must manage too.

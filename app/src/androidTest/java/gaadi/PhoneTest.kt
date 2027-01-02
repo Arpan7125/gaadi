@@ -1,7 +1,9 @@
 package gaadi
 
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -81,6 +83,22 @@ class PhoneTest {
         phone.onNodeWithText(text).performClick()
     }
 
+    /**
+     * Turns the phone and waits until the new page is there, without asking Compose anything meanwhile.
+     * On Android 15 the test library can wait forever when it is asked while the old page is being replaced.
+     */
+    private fun turn(screen: ActivityScenario<MainActivity>, to: Int, expected: Int) {
+        screen.onActivity { it.requestedOrientation = to }
+        val end = SystemClock.uptimeMillis() + 15_000
+        var turned = false
+        while (!turned && SystemClock.uptimeMillis() < end) {
+            Thread.sleep(250)
+            screen.onActivity { turned = it.resources.configuration.orientation == expected && it.hasWindowFocus() }
+        }
+        check(turned) { "The phone did not turn" }
+        Thread.sleep(1500)
+    }
+
     private fun picture(name: String) {
         phone.waitForIdle()
         Thread.sleep(600)
@@ -106,12 +124,12 @@ class PhoneTest {
             see("Saved on this phone")
             picture("2-car")
 
-            screen.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+            turn(screen, ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, Configuration.ORIENTATION_LANDSCAPE)
             see("₹6,720 a month")
             tap("Find a car")
             phone.onNodeWithText("toy").assertExists() // the search is still there
             picture("8-sideways")
-            screen.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+            turn(screen, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, Configuration.ORIENTATION_PORTRAIT)
 
             tap("2025"); see("Nothing here is called")
             phone.onNodeWithContentDescription("Clear the search").performClick()
