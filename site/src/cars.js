@@ -106,7 +106,16 @@ export function monthlyCost(car, kmPerMonth, price) {
 /** Which of the simple 3D bodies comes closest. */
 export function bodyOf(car) {
   if (/pickup/i.test(car.size)) return 'pickup';
-  if (/sport utility/i.test(car.size)) return 'suv';
   if (/van/i.test(car.size)) return 'van';
+  if (/sport utility|special purpose|wagon/i.test(car.size)) return 'suv';
   return 'saloon';
+}
+
+/** What somebody typed as an amount: a number, null for nothing yet, NaN for something unclear such as "103,50". */
+export function readAmount(words) {
+  const text = words.replace(/[₹\s]/g, '');
+  if (!text) return null;
+  const grouped = /^\d{1,3}(,\d{3})+(\.\d*)?$|^\d{1,2}(,\d{2})*,\d{3}(\.\d*)?$/.test(text);
+  const plain = grouped ? text.replaceAll(',', '') : text;
+  return /^(\d+\.?\d*|\.\d+)$/.test(plain) && Number(plain) > 0 ? Number(plain) : NaN;
 }

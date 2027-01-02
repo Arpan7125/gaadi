@@ -124,7 +124,7 @@ function buildStones() {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.45), new THREE.MeshBasicMaterial({ map: stoneFace(String(km)), transparent: true }));
     face.position.set(0, 0.74, 0.27);
     stone.add(new THREE.Mesh(foot, white), new THREE.Mesh(top, yellow), face);
-    stone.position.set(km * KM, 0, -6.4);
+    stone.position.set(km * KM, 0, -5.6);
     stone.traverse((part) => { part.castShadow = part !== face; });
     all.add(stone);
   }
@@ -158,6 +158,10 @@ function buildCountry() {
   const at = new THREE.Matrix4();
   for (let i = 0; i < dashes.count; i += 1) dashes.setMatrixAt(i, at.makeTranslation(middle - long / 2 + i * 3.5, 0.012, 0));
   all.add(dashes);
+  // A line across the road at every stone, so that a car can be read against it from any angle.
+  const marks = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.12, 9).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8fa9ab' }), STONES);
+  for (let km = 0; km < STONES; km += 1) marks.setMatrixAt(km, at.makeTranslation(km * KM, 0.014, 0));
+  all.add(marks);
   // Fields
   for (let x = middle - long / 2; x < middle + long / 2;) {
     const w = 14 + roll() * 22;
@@ -200,7 +204,7 @@ function buildCountry() {
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
 /**
- * The road. `onPlace(i, x, y, km)` says where the sign over car `i` belongs and how far it has come.
+ * The road. `onPlace` gets, for each car, where its sign belongs and how far it has come: `{ x, y, km }` or null.
  * It only draws while something moves.
  */
 export function createRoad(holder, { still = false, onPlace, onLost }) {
@@ -264,21 +268,24 @@ export function createRoad(holder, { still = false, onPlace, onLost }) {
       camera.lookAt(from[0] + Math.cos(turn) * 20, 1.6, from[1] - Math.sin(turn) * 20);
     } else {
       const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-      const away = Math.max((span / 2 + 6.5) / half, 33);
-      camera.position.set(mid + away * 0.13, 2.4 + away * 0.15, away);
+      const away = Math.max((span / 2 + 6.5) / half, 60);
+      camera.position.set(mid + away * 0.05, 2.4 + away * 0.15, away);
       camera.lookAt(mid, 1.2, -1);
     }
+    const back = camera.position.z;
+    scene.fog.near = back + 30 + span * 0.5;
+    scene.fog.far = back + 150 + span;
     sun.position.set(mid - 22, 24, 20);
     sun.target.position.set(mid, 0, 0);
     const reachOfSun = span / 2 + 24;
     Object.assign(sun.shadow.camera, { left: -reachOfSun, right: reachOfSun, top: 24, bottom: -24, near: 1, far: 110 });
     sun.shadow.camera.updateProjectionMatrix();
     renderer.render(scene, camera);
-    runs.forEach((run, i) => {
-      if (!run) return;
+    onPlace(runs.map((run, i) => {
+      if (!run) return null;
       spot.set(run.car.position.x - 2.2, run.tall + 0.35, LANES[i]).project(camera);
-      onPlace(i, ((spot.x + 1) / 2) * w, ((1 - spot.y) / 2) * h, run.now);
-    });
+      return { x: ((spot.x + 1) / 2) * w, y: ((1 - spot.y) / 2) * h, km: run.now };
+    }));
   }
 
   function tick(now) {
@@ -295,7 +302,7 @@ export function createRoad(holder, { still = false, onPlace, onLost }) {
     renderer.setSize(w, h);
     camera.aspect = w / h;
     const narrow = w / h < 1.25;
-    camera.fov = narrow ? 50 : 30;
+    camera.fov = narrow ? 50 : 20;
     // The words need the sky, so the road lies low in a wide picture.
     if (narrow) camera.clearViewOffset();
     else camera.setViewOffset(w, h, 0, -h * 0.25, w, h);

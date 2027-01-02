@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { bodyOf, CarProblem, monthlyCost, reach, readCar, readChoices } from '../src/cars.js';
+import { bodyOf, CarProblem, monthlyCost, reach, readCar, readChoices, readAmount } from '../src/cars.js';
 import { createService } from '../src/service.js';
 
 const car = (fields = {}) => readCar({ id: '1', year: '2026', make: 'Toyota', model: 'Corolla', fuelType1: 'Regular Gasoline', ...fields });
@@ -91,4 +91,14 @@ test('problems are told in words, and a failure is asked for again', async () =>
   await assert.rejects(service.makes(2026), /doesn't understand/);
   await assert.rejects(service.makes(2026), /can't be reached/);
   assert.equal((await service.makes(2026))[0].value, 'Audi');
+});
+
+test('amounts are read the way people write them, and never guessed', () => {
+  for (const [words, amount] of [['103.5', 103.5], ['₹100', 100], ['1,000', 1000], ['1,00,000', 100000], [' 95 ', 95], ['', null]]) assert.equal(readAmount(words), amount, words);
+  for (const words of ['103,50', '-5', '0', '1e9', 'abc', '1,03.5']) assert.ok(Number.isNaN(readAmount(words)), words);
+});
+
+test('the drawn car follows the size class', () => {
+  const body = (size) => bodyOf({ size });
+  assert.deepEqual(['Midsize Cars', 'Small Station Wagons', 'Special Purpose Vehicle, minivan 2WD', 'Small Sport Utility Vehicle 4WD', 'Standard Pickup Trucks'].map(body), ['saloon', 'suv', 'van', 'suv', 'pickup']);
 });

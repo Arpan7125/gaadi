@@ -57,4 +57,4 @@ The [GitHub checks](.github/workflows/ci.yml) also install the app on Android 8 
 
 ## How it is built
 
-Kotlin, Jetpack Compose and Retrofit. The website is plain JavaScript with three.js. Neither needs an account or key. Saved cars and prices stay on your phone or in your browser. To look up a car, both send the year, maker and model to fueleconomy.gov.
+Kotlin, Jetpack Compose and Retrofit. The website is plain JavaScript with three.js. Neither needs an account or key. Saved cars and prices stay on your phone or in your browser. To look up a car, both send the year, maker, model and version to fueleconomy.gov.

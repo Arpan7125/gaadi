@@ -1,7 +1,9 @@
+/* Hallmark · genre: playful · theme: custom (the length of road one litre buys) · signature: two cars stopped at their real distance on a 3D road · contrast: pass · v2.0.0 */
 /* Gaadi. One idea: the length of road one litre buys. Colours are the app's own; the face is Overpass, drawn from highway signs. */
 :root {
-  --petrol: #0e3b43; --deep: #0a2d33; --teal: #0e5563; --amber: #ffb32c; --page: #f2f5f3; --card: #fff;
-  --ink: #132326; --soft: #4a5e61; --line: #cdd8d6; --pale: #cfe0e0; --error: #a8261b; --road-white: #f2f5f3;
+  --petrol: #0e3b43; --teal: #0e5563; --amber: #ffb32c; --page: #f2f5f3; --card: #fcfdfc;
+  --ink: #132326; --soft: #4a5e61; --line: #cdd8d6; --pale: #cfe0e0; --error: #a8261b; --road-white: #f2f5f3; --bright: #f8fbfa;
+  --amber-light: #ffc658; --petrol-light: #17505b; --edge: #6c7f82; --off: #e4ebe9; --bark: #3c2a05;
   --face: 'Overpass Variable', 'Segoe UI', Roboto, sans-serif;
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -10,6 +12,7 @@
 html, body { overflow-x: clip; }
 html { scroll-behavior: smooth; }
 body { background: var(--page); color: var(--ink); font: 400 1.0625rem/1.55 var(--face); -webkit-font-smoothing: antialiased; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none !important; }
 a { color: inherit; text-underline-offset: 3px; }
 h1, h2 { font-weight: 800; letter-spacing: -.025em; line-height: 1.02; text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
@@ -18,11 +21,11 @@ button, select, input { font: inherit; color: inherit; }
 button, select { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .main { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: .35rem 1.4rem .2rem; border: 0; border-radius: 10px; background: var(--amber); color: var(--ink); font-weight: 700; text-decoration: none; transition: background-color .15s, transform .15s var(--ease); }
-.main:hover { background: #ffc658; }
+.main:hover { background: var(--amber-light); }
 .main:active { transform: scale(.98); }
 
 /* The first screen: the road fills it, the words lie in the sky, the controls sit where a dashboard would. */
-.first { position: relative; isolation: isolate; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; background: var(--petrol); color: #fff; }
+.first { position: relative; isolation: isolate; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; background: var(--petrol); color: var(--bright); }
 .first :focus-visible { outline-color: var(--amber); }
 .road { position: absolute; inset: 0 0 var(--dash, 190px); z-index: -1; opacity: 0; transition: opacity .6s; overflow: clip; }
 .road[data-ready] { opacity: 1; }
@@ -31,7 +34,7 @@ button, select { cursor: pointer; }
 .sign[data-car='1'] { background: var(--road-white); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem var(--gutter); }
 .name { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.5rem; text-decoration: none; }
-.name img { border-radius: 9px; background: #17505b; }
+.name img { border-radius: 9px; background: var(--petrol-light); }
 nav { display: flex; gap: 1.75rem; }
 nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
@@ -46,12 +49,12 @@ h1 { font-size: clamp(2.7rem, 5.9vw, 5.75rem); max-width: 10.5em; }
 .results .mixed { flex-basis: 100%; max-width: 30rem; font-size: 1rem; line-height: 1.4; }
 .results .yellow strong { color: var(--amber); }
 
-.picker { background: var(--page); color: var(--ink); padding: 1.1rem var(--gutter) 1.3rem; display: grid; gap: .9rem; }
+.picker { background: var(--page); color: var(--ink); padding: 1.1rem var(--gutter) 1.3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; }
 .picker :focus-visible { outline-color: var(--teal); }
 .lanes { display: flex; justify-content: space-between; align-items: center; gap: 1rem 2rem; flex-wrap: wrap; }
 .lane { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; min-width: 0; }
 .lane button:not(.quiet) { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .25rem 1rem .1rem; border: 1.5px solid var(--line); border-radius: 10px; background: var(--card); max-width: 24rem; text-align: left; line-height: 1.2; transition: border-color .15s; }
-.lane button::before { content: ''; flex: none; width: 22px; height: 14px; border-radius: 4px; background: var(--amber); border: 1.5px solid var(--ink); margin-top: -3px; }
+.lane button::before { content: ''; flex: none; width: 22px; height: 14px; border-radius: 4px; background: var(--amber); border: 1.5px solid var(--ink); margin-top: -4px; }
 .lane button.white::before { background: var(--card); }
 .lane button.quiet::before { content: none; }
 .lane button[aria-pressed='true'] { border-color: var(--teal); box-shadow: inset 0 0 0 1px var(--teal); font-weight: 700; }
@@ -61,9 +64,9 @@ h1 { font-size: clamp(2.7rem, 5.9vw, 5.75rem); max-width: 10.5em; }
 .try select { width: 15rem; min-width: 0; flex: 1; }
 .choices { display: grid; grid-template-columns: .6fr 1fr 1.5fr 1.5fr auto; gap: .8rem; align-items: end; }
 .choices label { min-width: 0; font-size: .95rem; color: var(--soft); }
-select, input { width: 100%; min-height: 48px; padding: .3rem .8rem .15rem; border: 1.5px solid #6c7f82; border-radius: 10px; background: var(--card); color: var(--ink); font-size: 1.0625rem; }
+select, input { width: 100%; min-height: 48px; padding: .3rem .8rem .15rem; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 1.0625rem; }
 select:hover:not(:disabled), input:hover { border-color: var(--teal); }
-select:disabled { background: #e4ebe9; color: var(--soft); border-color: var(--line); cursor: default; opacity: 1; }
+select:disabled { background: var(--off); color: var(--soft); border-color: var(--line); cursor: not-allowed; }
 .picker[aria-busy] #again { opacity: .6; }
 .problem { color: var(--error); font-weight: 600; }
 
@@ -94,27 +97,36 @@ tbody td { font-weight: 600; }
 .app { max-width: none; background: var(--amber); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; padding-block: clamp(3.5rem, 7vw, 6rem) 0; overflow: clip; }
 .app-words { display: grid; gap: 1.3rem; padding-bottom: clamp(3.5rem, 7vw, 6rem); max-width: 34rem; justify-self: end; }
 .app-words > p { font-size: 1.2rem; }
-.app .main { background: var(--petrol); color: #fff; }
-.app .main:hover { background: #17505b; }
-.app .note { color: #3c2a05; font-size: 1.0625rem; margin: 0; }
+.app .main { background: var(--petrol); color: var(--bright); }
+.app .main:hover { background: var(--petrol-light); }
+.app .note { color: var(--bark); font-size: 1.0625rem; margin: 0; }
 .app :focus-visible { outline-color: var(--ink); }
 .phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.6rem, 1.5vw, 1.4rem); max-width: 48rem; align-self: end; aspect-ratio: 16 / 9; width: 100%; }
 .phones img { width: 100%; height: auto; border-radius: clamp(12px, 1.6vw, 22px) clamp(12px, 1.6vw, 22px) 0 0; display: block; }
 .phones img:nth-child(2) { margin-top: 2.5rem; }
 .phones img:nth-child(3) { margin-top: 5rem; }
 
-footer { background: var(--petrol); color: #fff; padding: 2.5rem var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; }
+footer { background: var(--petrol); color: var(--bright); padding: 2.5rem var(--gutter); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; }
 footer p:first-child { max-width: 42rem; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 1.5rem; }
 footer :focus-visible { outline-color: var(--amber); }
 
 .flat .first { min-height: 0; }
 
-@media (max-width: 1000px) {
+/* A short window: the words take one line, so the road stays clear of them. */
+@media (min-width: 1121px) and (max-height: 760px) {
+  .first { min-height: max(100dvh, 42rem); }
+  header { padding-block: .5rem; }
+  .words { padding-top: 0; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  h1 { font-size: clamp(2.5rem, 3.7vw, 3.25rem); max-width: none; }
+  .words > p { margin-top: .5rem; }
+  .results .mixed { font-size: .95rem; }
+}
+@media (max-width: 1120px) {
   .words { grid-template-columns: minmax(0, 1fr); }
   .results { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 1.25rem; padding: 0; gap: 2rem; }
   .first { grid-template-rows: auto auto 1fr auto; }
-  .first::after { content: ''; grid-row: 3; min-height: 42dvh; }
+  .first::after { content: ''; grid-row: 3; min-height: max(42dvh, 20rem); }
   .flat .first::after { min-height: 0; }
   .picker { grid-row: 4; }
   .road { top: auto; bottom: var(--dash, 330px); height: max(42dvh, 20rem); }
