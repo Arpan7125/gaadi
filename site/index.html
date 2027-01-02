@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gaadi: how far does one litre go?</title>
+  <meta name="description" content="Pick a car and watch how far it gets on one litre. Real figures in km per litre, the cost of a month, and a free Android app.">
+  <meta name="theme-color" content="#0e3b43">
+  <meta property="og:title" content="Gaadi: how far does one litre go?">
+  <meta property="og:description" content="Pick a car and watch how far it gets on one litre.">
+  <meta property="og:image" content="https://arpan7125.github.io/gaadi/preview.png">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div class="first">
+    <div class="road" id="road" aria-hidden="true">
+      <p class="sign" data-car="0" hidden></p>
+      <p class="sign" data-car="1" hidden></p>
+    </div>
+    <header>
+      <a class="name" href="./"><img src="./icon.svg" alt="" width="36" height="36">Gaadi</a>
+      <nav><a href="#month">Cost of a month</a><a href="#figures">All figures</a><a href="#app">Android app</a></nav>
+    </header>
+    <main class="words">
+      <h1>How far does one litre go?</h1>
+      <p>Pick a car. It stops where its real figure runs out.</p>
+      <div class="results" id="results" role="status"></div>
+    </main>
+    <form class="picker" id="picker" aria-label="Pick a car">
+      <div class="lanes">
+        <div class="lane" role="group" aria-label="Cars on the road">
+          <button type="button" data-lane="0"></button>
+          <button type="button" data-lane="1"></button>
+          <button type="button" class="quiet" id="remove">Remove the white car</button>
+        </div>
+        <label class="try">Quick pick
+          <select id="examples"><option value="">Choose a car</option></select>
+        </label>
+      </div>
+      <div class="choices">
+        <label>Year<select id="year"></select></label>
+        <label>Maker<select id="make"></select></label>
+        <label>Model<select id="model"></select></label>
+        <label>Version<select id="version"></select></label>
+        <button type="button" class="main" id="again">Drive again</button>
+      </div>
+      <p class="problem" id="problem" role="alert" hidden><span></span> <button type="button" class="quiet" id="retry">Try again</button></p>
+    </form>
+  </div>
+
+  <section id="month" class="month">
+    <h2>What a month costs you</h2>
+    <form id="costs" class="inputs" aria-label="Your distance and prices"></form>
+    <div id="bill" class="bill"></div>
+    <p id="said" class="hidden" role="status"></p>
+  </section>
+
+  <section id="figures" class="figures">
+    <h2>Every figure, side by side</h2>
+    <div id="table"></div>
+    <p class="note">The figures come live from <a href="https://www.fueleconomy.gov/feg/ws/">fueleconomy.gov</a>, a free service of the US government, changed from miles per gallon to km per litre. They come from US tests, so traffic, fuel and models in India differ, and many cars sold in India are not listed. The 3D cars show the type of car, not the exact model.</p>
+  </section>
+
+  <section id="app" class="app">
+    <div class="app-words">
+      <h2>Keep your cars on your phone</h2>
+      <p>The Android app saves cars, compares two of them, and opens saved cars without internet.</p>
+      <p><a class="main" href="https://github.com/Arpan7125/gaadi/releases/download/v1.0.0/gaadi-v1.0.0.apk">Download for Android, 8.7 MB</a></p>
+      <p class="note">Needs Android 8 or newer. It is not on the Play Store, so your phone asks for permission before it installs.</p>
+    </div>
+    <div class="phones">
+      <img src="./app-find.webp" width="400" height="866" loading="lazy" alt="The app showing a 2026 Toyota Corolla with a dial at 14.5 km per litre">
+      <img src="./app-saved.webp" width="400" height="866" loading="lazy" alt="Two saved cars in the app, ready to compare">
+      <img src="./app-compare.webp" width="400" height="866" loading="lazy" alt="Two cars side by side in the app">
+    </div>
+  </section>
+
+  <footer>
+    <p>Gaadi (गाड़ी) is the Hindi word for a car. Arpan Mukherjee began it as a coursework app in February 2026 and rebuilt it in January 2027 with AI help.</p>
+    <p><a href="https://github.com/Arpan7125/gaadi">Code on GitHub</a> <a href="https://portfolio-website-theta-puce-35.vercel.app">More projects</a></p>
+  </footer>
+</body>
+</html>

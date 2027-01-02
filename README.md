@@ -1,6 +1,9 @@
 # Gaadi
 
-An Android app that shows what a car uses and what it costs to drive, in Indian units.
+Shows what a car uses and what it costs to drive, in Indian units. It is an Android app and a website.
+
+**[Open the website](https://arpan7125.github.io/gaadi/)** · **[Download the app](https://github.com/Arpan7125/gaadi/releases/latest)**
+
 *Gaadi* (गाड़ी) is the Hindi word for a car.
 
 > Rebuilt in January 2027 with AI help (Claude). My coursework app from February 2026 is the first commit here. It showed sample cars with typed-in figures and the same invented five stars each, and its detail page could not be opened. Gaadi is new code for the same idea, with real figures.
@@ -13,6 +16,21 @@ An Android app that shows what a car uses and what it costs to drive, in Indian 
 - **See what it uses:** km per litre, or kWh per 100 km for an electric car. Also CO₂, engine, range and more.
 - **See what a month costs:** enter your distance and what you pay for petrol, diesel or electricity. Plug-in hybrids get no cost, because that depends on how often you charge.
 - **Save cars** and compare two side by side. Saved cars also open without internet.
+
+## The website
+
+![Two cars on a 3D road, each stopped where one litre ran out](docs/website.png)
+
+Pick one or two cars and watch how far each gets on one litre, past the kilometre stones of an Indian road. An electric car gets one unit of electricity instead. Below the road are the cost of a month and every figure side by side.
+
+It uses the same rules and test cases as the app. The distances are the real figures. The 3D cars only show the type of car. Without 3D graphics the page still gives every figure.
+
+```
+cd site
+npm ci
+npm test
+npm run dev
+```
 
 ## Where the figures come from
 
@@ -39,4 +57,4 @@ The [GitHub checks](.github/workflows/ci.yml) also install the app on Android 8 
 
 ## How it is built
 
-Kotlin, Jetpack Compose and Retrofit. The app needs no account or key, and it keeps your saved cars and prices only on the phone. To look up a car, it sends the year, maker and model to fueleconomy.gov.
+Kotlin, Jetpack Compose and Retrofit. The website is plain JavaScript with three.js. Neither needs an account or key. Saved cars and prices stay on your phone or in your browser. To look up a car, both send the year, maker, model and version to fueleconomy.gov.
